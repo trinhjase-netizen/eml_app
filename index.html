@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#0f766e" />
+  <title>Custom EML Lookup</title>
+  <link rel="manifest" href="manifest.json" />
+  <style>
+    :root { --primary: #0f766e; --bg: #f8fafc; --card: #ffffff; --text: #1e293b; }
+    * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body { margin: 0; background: var(--bg); color: var(--text); padding-bottom: 40px; }
+    header { background: var(--primary); color: white; padding: 16px; position: sticky; top: 0; z-index: 10; box-shadow: 0 2px 6px rgba(0,0,0,0.1); }
+    header h1 { margin: 0 0 4px; font-size: 1.2rem; }
+    header small { opacity: 0.9; font-size: 0.8rem; display: block; margin-bottom: 10px; }
+    input, select { width: 100%; padding: 10px 12px; border: none; border-radius: 8px; font-size: 1rem; margin-bottom: 8px; }
+    main { padding: 12px; max-width: 700px; margin: 0 auto; }
+    .count { font-size: 0.85rem; color: #64748b; margin-bottom: 10px; }
+    .card { background: var(--card); border-radius: 10px; padding: 14px; margin-bottom: 12px; box-shadow: 0 1px 3px rgba(0,0,0,0.08); border-left: 4px solid var(--primary); }
+    .card h2 { margin: 0 0 4px; font-size: 1.1rem; color: var(--primary); }
+    .brands { font-size: 0.85rem; color: #475569; margin-bottom: 8px; font-style: italic; }
+    .badge { display: inline-block; background: #ccfbf1; color: #115e59; font-size: 0.75rem; font-weight: 600; padding: 3px 8px; border-radius: 999px; margin-right: 6px; margin-bottom: 8px; }
+    .row { font-size: 0.92rem; margin-bottom: 6px; line-height: 1.4; }
+    .notes { background: #f1f5f9; padding: 8px 10px; border-radius: 6px; font-size: 0.88rem; margin-top: 8px; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Essential Medicines List</h1>
+    <small>Version 1.0 • Offline Reference Only</small>
+    <input type="search" id="searchInput" placeholder="Search generic, brand, class, or indication..." />
+    <select id="classFilter">
+      <option value="">All Therapeutic Classes</option>
+    </select>
+  </header>
+
+  <main>
+    <div class="count" id="resultCount"></div>
+    <div id="listContainer"></div>
+  </main>
+
+  <script>
+    // PASTE YOUR CONVERTED JSON ARRAY HERE
+    const MEDICINES = [
+     {
+   "generic": "amoxicillin",
+   "brands": "Amoxil, Clamoxyl",
+   "class": "Penicillin antibiotic",
+   "form": "250mg capsule",
+   "level": "H",
+   "notes": "check patient allergy before prescribing"
+ },
+ {
+   "generic": "piperacillin tazobactam",
+   "brands": "Tazocin",
+   "class": "Penicillin antibiotic",
+   "form": "4.5g vial",
+   "level": "H",
+   "notes": "check patient allergy before prescribing"
+ },
+ {
+   "generic": "amlodipine",
+   "brands": "Norvasc",
+   "class": "Calcium channel blocker antihypertensive",
+   "form": "2.5mg, 10mg tablets",
+   "level": "H",
+   "notes": ""
+ },
+ {
+   "generic": "dapagliflozin",
+   "brands": "Foxiga",
+   "class": "SGLT2 inhibitor oral anti-diabetic",
+   "form": "5mg, 10mg tablet",
+   "level": "S",
+   "notes": "restricted to specialist initiation"
+ },
+ {
+   "generic": "erythromycin",
+   "brands": "Eryc",
+   "class": "macrolide antibiotic",
+   "form": "250mg capsule",
+   "level": "A",
+   "notes": ""
+ },
+ {
+   "generic": "levonorgesterol",
+   "brands": "Microlut",
+   "class": "progesterone only oral contraceptive",
+   "form": "0.03mg tablet",
+   "level": "N",
+   "notes": ""
+ },
+ {
+   "generic": "levonorgesterol",
+   "brands": "Postinor-1",
+   "class": "progesterone only oral contraceptive",
+   "form": "1.5mg",
+   "level": "C",
+   "notes": ""
+ },
+ {
+   "generic": "phenytoin",
+   "brands": "Dilantin",
+   "class": "anticonvulsant",
+   "form": "100mg capsule",
+   "level": "A",
+   "notes": ""
+ },
+ {
+   "generic": "phenytoin",
+   "brands": "DBL",
+   "class": "anticonvulsant",
+   "form": "250mg/5mL ampoule",
+   "level": "N",
+   "notes": ""
+ },
+ {
+   "generic": "rifampicin isoniazid pryrazinamide ethambutol",
+   "brands": "",
+   "class": "anti-tuberculosis antibiotic",
+   "form": "150mg 75mg 400mg 275mg",
+   "level": "H",
+   "notes": "for use in active TB treatment only"
+ }
+
+    ];
+
+    const searchInput = document.getElementById("searchInput");
+    const classFilter = document.getElementById("classFilter");
+    const listContainer = document.getElementById("listContainer");
+    const resultCount = document.getElementById("resultCount");
+
+    // Populate therapeutic class dropdown
+    const classes = [...new Set(MEDICINES.map(m => m.class))].sort();
+    classes.forEach(c => {
+      const opt = document.createElement("option");
+      opt.value = c;
+      opt.textContent = c;
+      classFilter.appendChild(opt);
+    });
+
+    function render() {
+      const q = searchInput.value.toLowerCase().trim();
+      const selectedClass = classFilter.value;
+
+      const filtered = MEDICINES.filter(m => {
+        const matchesClass = !selectedClass || m.class === selectedClass;
+        const haystack = `${m.generic} ${m.brands} ${m.class} ${m.form} ${m.level} ${m.notes}`.toLowerCase();
+        return matchesClass && haystack.includes(q);
+      });
+
+      resultCount.textContent = `Showing ${filtered.length} of ${MEDICINES.length} medicines`;
+      listContainer.innerHTML = filtered.map(m => `
+        <div class="card">
+          <h2>${m.generic}</h2>
+          ${m.brands ? `<div class="brands">Brands: ${m.brands}</div>` : ""}
+          <div>
+            <span class="badge">${m.class}</span>
+            <span class="badge">${m.level}</span>
+          </div>
+          <div class="row"><strong>Formulation:</strong> ${m.form}</div>
+          ${m.notes ? `<div class="notes"><strong>Notes:</strong> ${m.notes}</div>` : ""}
+        </div>
+      `).join("");
+    }
+
+    searchInput.addEventListener("input", render);
+    classFilter.addEventListener("change", render);
+    render();
+
+    // Register offline service worker
+    if ("serviceWorker" in navigator) {
+      navigator.serviceWorker.register("sw.js");
+    }
+  </script>
+</body>
+</html>
