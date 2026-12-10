@@ -1,0 +1,82 @@
+[
+ {
+   "generic": "amoxicillin",
+   "brands": "Amoxil, Clamoxyl",
+   "class": "Penicillin antibiotic",
+   "form": "250mg capsule",
+   "level": "H",
+   "notes": "check patient allergy before prescribing"
+ },
+ {
+   "generic": "piperacillin tazobactam",
+   "brands": "Tazocin",
+   "class": "Penicillin antibiotic",
+   "form": "4.5g vial",
+   "level": "H",
+   "notes": "check patient allergy before prescribing"
+ },
+ {
+   "generic": "amlodipine",
+   "brands": "Norvasc",
+   "class": "Calcium channel blocker antihypertensive",
+   "form": "2.5mg, 10mg tablets",
+   "level": "H",
+   "notes": ""
+ },
+ {
+   "generic": "dapagliflozin",
+   "brands": "Foxiga",
+   "class": "SGLT2 inhibitor oral anti-diabetic",
+   "form": "5mg, 10mg tablet",
+   "level": "S",
+   "notes": "restricted to specialist initiation"
+ },
+ {
+   "generic": "erythromycin",
+   "brands": "Eryc",
+   "class": "macrolide antibiotic",
+   "form": "250mg capsule",
+   "level": "A",
+   "notes": ""
+ },
+ {
+   "generic": "levonorgesterol",
+   "brands": "Microlut",
+   "class": "progesterone only oral contraceptive",
+   "form": "0.03mg tablet",
+   "level": "N",
+   "notes": ""
+ },
+ {
+   "generic": "levonorgesterol",
+   "brands": "Postinor-1",
+   "class": "progesterone only oral contraceptive",
+   "form": "1.5mg",
+   "level": "C",
+   "notes": ""
+ },
+ {
+   "generic": "phenytoin",
+   "brands": "Dilantin",
+   "class": "anticonvulsant",
+   "form": "100mg capsule",
+   "level": "A",
+   "notes": ""
+ },
+ {
+   "generic": "phenytoin",
+   "brands": "DBL",
+   "class": "anticonvulsant",
+   "form": "250mg/5mL ampoule",
+   "level": "N",
+   "notes": ""
+ },
+ {
+   "generic": "rifampicin isoniazid pryrazinamide ethambutol",
+   "brands": "",
+   "class": "anti-tuberculosis antibiotic",
+   "form": "150mg 75mg 400mg 275mg",
+   "level": "H",
+   "notes": "for use in active TB treatment only"
+ }
+]
