@@ -1,0 +1,1 @@
+Welcome to the Solomon Islands National Essential Medicines List. This list is a compilation of all the medicines available in the Solomon Islands for the year 2026. It has been updated and collated for current use, representing all medicines available within the public health system of the Solomon Islands.
